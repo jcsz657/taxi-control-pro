@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagramas de Flujo - TaxiControl Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a237e 0%, #3949ab 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .section {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            page-break-inside: avoid;
+        }
+
+        .section h2 {
+            color: #1a237e;
+            border-bottom: 3px solid #3949ab;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .section h3 {
+            color: #3949ab;
+            margin: 20px 0 15px 0;
+            font-size: 1.3em;
+        }
+
+        .diagram {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 25px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.4;
+            white-space: pre;
+            margin: 20px 0;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #1976d2;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .info-box.warning {
+            background: #fff3e0;
+            border-left-color: #ff9800;
+        }
+
+        .info-box.success {
+            background: #e8f5e9;
+            border-left-color: #4caf50;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #3949ab;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        .legend {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+
+        .legend-symbol {
+            font-family: 'Consolas', monospace;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .toc {
+            background: #f8f9fa;
+            padding: 20px 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .toc h3 {
+            margin-bottom: 15px;
+            color: #1a237e;
+        }
+
+        .toc ul {
+            list-style: none;
+        }
+
+        .toc li {
+            padding: 8px 0;
+            border-bottom: 1px dashed #ddd;
+        }
+
+        .toc a {
+            color: #3949ab;
+            text-decoration: none;
+        }
+
+        .toc a:hover {
+            text-decoration: underline;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+            border-top: 1px solid #ddd;
+            margin-top: 40px;
+        }
+
+        @media print {
+            .section {
+                page-break-inside: avoid;
+            }
+            .diagram {
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <!-- HEADER -->
+        <div class="header">
+            <h1>TAXI CONTROL PRO</h1>
+            <p>Sistema de Administracion de Taxis</p>
+            <p><strong>Diagramas de Flujo - Propuesta Tecnica</strong></p>
+        </div>
+
+        <!-- TABLA DE CONTENIDO -->
+        <div class="toc">
+            <h3>INDICE</h3>
+            <ul>
+                <li><a href="#seccion1">1. Flujo General del Sistema</a></li>
+                <li><a href="#seccion2">2. Panel del Administrador</a></li>
+                <li><a href="#seccion3">3. Panel del Conductor</a></li>
+                <li><a href="#seccion4">4. Flujo Detallado: Registrar Carrera</a></li>
+                <li><a href="#seccion5">5. Flujo: Consulta de Informacion (Admin)</a></li>
+                <li><a href="#seccion6">6. Arquitectura General del Sistema</a></li>
+                <li><a href="#seccion7">7. Flujo de Carga de Informacion</a></li>
+                <li><a href="#seccion8">8. Resumen de Modulos</a></li>
+            </ul>
+        </div>
+
+        <!-- SECCION 1: FLUJO GENERAL -->
+        <div class="section" id="seccion1">
+            <h2>1. Flujo General del Sistema</h2>
+
+            <div class="info-box">
+                <strong>Descripcion:</strong> Este diagrama muestra el flujo principal desde que un usuario abre la aplicacion hasta que accede a su panel correspondiente segun su rol.
+            </div>
+
+            <div class="diagram">
++===================================================================================+
+|                        SISTEMA DE ADMINISTRACION DE TAXIS                         |
+|                              "TaxiControl Pro"                                    |
++===================================================================================+
+
+                                    +-----------+
+                                    |  INICIO   |
+                                    +-----+-----+
+                                          |
+                                          v
+                              +---------------------+
+                              |   Abrir Aplicacion  |
+                              +----------+----------+
+                                         |
+                                         v
+                              +---------------------+
+                              |   Iniciar Sesion    |
+                              |  +-----------------+|
+                              |  | Email:          ||
+                              |  | Contrasena:     ||
+                              |  +-----------------+|
+                              +----------+----------+
+                                         |
+                                         v
+                              +---------------------+
+                              |  Credenciales       |
+                              |     validas?        |
+                              +----------+----------+
+                                         |
+                        +----------------+----------------+
+                        | NO                              | SI
+                        v                                 v
+              +------------------+              +------------------+
+              |  Mostrar error   |              |  Identificar ROL |
+              |  "Credenciales   |              +--------+---------+
+              |   incorrectas"   |                       |
+              +--------+---------+            +----------+----------+
+                       |                      |                     |
+                       +----------------------+                     |
+                                              v                     v
+                                    +-----------------+   +-----------------+
+                                    |  ADMINISTRADOR  |   |    CONDUCTOR    |
+                                    +--------+--------+   +--------+--------+
+                                             |                     |
+                                             v                     v
+                                    +-----------------+   +-----------------+
+                                    |   DASHBOARD     |   |  PANEL CONDUCTOR|
+                                    |   PRINCIPAL     |   |                 |
+                                    +-----------------+   +-----------------+
+            </div>
+        </div>
+
+        <!-- SECCION 2: PANEL ADMINISTRADOR -->
+        <div class="section" id="seccion2">
+            <h2>2. Panel del Administrador</h2>
+
+            <div class="info-box success">
+                <strong>Rol:</strong> El administrador tiene acceso completo al sistema, puede gestionar taxis, conductores y ver todos los reportes en tiempo real.
+            </div>
+
+            <div class="diagram">
++===================================================================================+
+|                          PANEL DEL ADMINISTRADOR                                  |
++===================================================================================+
+
+                              +---------------------+
+                              |     DASHBOARD       |
+                              |   (Tiempo Real)     |
+                              |  +-----------------+|
+                              |  | $ Ingresos      ||
+                              |  | $ Gastos        ||
+                              |  | $ Costos        ||
+                              |  | = Balance       ||
+                              |  +-----------------+|
+                              +----------+----------+
+                                         |
+                                         v
+        +--------------------------------------------------------------------+
+        |                    MENU PRINCIPAL                                  |
+        +--------------------------------------------------------------------+
+                                         |
+         +-----------+-----------+-------+-------+-----------+-----------+
+         v           v           v               v           v           v
+    +---------+ +---------+ +---------+    +---------+ +---------+ +---------+
+    | Gestion | | Gestion | | Gestion |    | Gestion | | Gestion | | Reportes|
+    | Taxis   | |Conducto-| |Ingresos |    | Gastos  | | Costos  | |         |
+    |         | |  res    | |         |    |         | |         | |         |
+    +----+----+ +----+----+ +----+----+    +----+----+ +----+----+ +----+----+
+         |           |           |               |           |           |
+         v           v           v               v           v           v
+    +---------+ +---------+ +---------+    +---------+ +---------+ +---------+
+    | Agregar | | Agregar | | Ver     |    | Ver     | | Ver     | | Por     |
+    | Editar  | | Editar  | | Filtrar |    | Filtrar | | Filtrar | |  fecha  |
+    | Asignar | | Activar | | Exportar|    | Exportar| | Agregar | | Por     |
+    |  conduc.| | Desact. | |         |    |         | | Alertas | |  taxi   |
+    | Estado  | |         | |         |    |         | |  vencim.| | Por     |
+    +---------+ +---------+ +---------+    +---------+ +---------+ |  conduct|
+                                                                   | Exportar|
+                                                                   +---------+
+            </div>
+        </div>
+
+        <!-- SECCION 3: PANEL CONDUCTOR -->
+        <div class="section" id="seccion3">
+            <h2>3. Panel del Conductor</h2>
+
+            <div class="info-box warning">
+                <strong>Rol:</strong> El conductor tiene acceso limitado. Solo puede registrar carreras, gastos y ver su propio historial.
+            </div>
+
+            <div class="diagram">
++===================================================================================+
+|                            PANEL DEL CONDUCTOR                                    |
++===================================================================================+
+
+                              +---------------------+
+                              |   PANEL CONDUCTOR   |
+                              |  +-----------------+|
+                              |  | Taxi: ABC-123   ||
+                              |  | Hoy: $125.000   ||
+                              |  +-----------------+|
+                              +----------+----------+
+                                         |
+                                         v
+        +--------------------------------------------------------------------+
+        |                    OPCIONES DISPONIBLES                            |
+        +--------------------------------------------------------------------+
+                                         |
+              +--------------------------+---------------------------+
+              v                          v                           v
+       +-------------+           +-------------+             +---------------+
+       |  REGISTRAR  |           |  REGISTRAR  |             | MIS REGISTROS |
+       |   CARRERA   |           |    GASTO    |             |     (Ver)     |
+       +------+------+           +------+------+             +-------+-------+
+              |                         |                            |
+              v                         v                            v
+       +-------------+           +-------------+             +---------------+
+       | Formulario: |           | Formulario: |             | * Carreras    |
+       | * Monto ($) |           | * Tipo gasto|             |   del dia     |
+       | * Origen    |           | * Monto ($) |             | * Gastos      |
+       | * Destino   |           | * Descripcion             |   del dia     |
+       | * Notas     |           | * Foto recibo             | * Historial   |
+       +------+------+           +------+------+             +---------------+
+              |                         |
+              v                         v
+       +-------------+           +-------------+
+       |   Datos     |           |   Datos     |
+       |  validos?   |           |  validos?   |
+       +------+------+           +------+------+
+              |                         |
+      +-------+-------+         +-------+-------+
+      | NO            | SI      | NO            | SI
+      v               v         v               v
++----------+   +----------+ +----------+  +----------+
+| Mostrar  |   | Guardar  | | Mostrar  |  | Guardar  |
+| errores  |   | en BD    | | errores  |  | en BD    |
++----------+   +----+-----+ +----------+  +----+-----+
+                    |                          |
+                    v                          v
+              +----------+              +----------+
+              | Carrera  |              | Gasto    |
+              | registrada              | registrado
+              +----+-----+              +----+-----+
+                   |                         |
+                   +-----------+-------------+
+                               v
+                   +-----------------------+
+                   |  Dashboard Admin se   |
+                   |  actualiza en tiempo  |
+                   |        real           |
+                   +-----------------------+
+            </div>
+        </div>
+
+        <!-- SECCION 4: FLUJO DETALLADO CARRERA -->
+        <div class="section" id="seccion4">
+            <h2>4. Flujo Detallado: Registrar Carrera</h2>
+
+            <div class="info-box">
+                <strong>Proceso:</strong> Este diagrama muestra la interaccion completa entre el conductor, la aplicacion y la base de datos al registrar una nueva carrera.
+            </div>
+
+            <div class="diagram">
++===================================================================================+
+|                     FLUJO DETALLADO: REGISTRAR CARRERA                            |
++===================================================================================+
+
+    CONDUCTOR                      APLICACION                     BASE DE DATOS
+        |                              |                               |
+        |  +---------------------+     |                               |
+        |  | Presiona "Nueva     |     |                               |
+        +--| Carrera"            |---->|                               |
+        |  +---------------------+     |                               |
+        |                              |                               |
+        |                              |  +-------------------------+  |
+        |                              |  | Carga formulario con:   |  |
+        |                              |  | * Taxi asignado (auto)  |  |
+        |                              |  | * Fecha actual (auto)   |  |
+        |                              |  | * Hora actual (auto)    |  |
+        |  <---------------------------|  +-------------------------+  |
+        |                              |                               |
+        |  +---------------------+     |                               |
+        |  | Completa campos:    |     |                               |
+        |  | * Monto: $18.500    |     |                               |
+        |  | * Origen: Aeropuerto|     |                               |
+        |  | * Destino: Hotel    |     |                               |
+        +--| * Presiona GUARDAR  |---->|                               |
+        |  +---------------------+     |                               |
+        |                              |                               |
+        |                              |  +-------------------------+  |
+        |                              |  | VALIDACIONES:           |  |
+        |                              |  | [OK] Monto > 0          |  |
+        |                              |  | [OK] Monto es numero    |  |
+        |                              |  | [OK] Taxi existe        |  |
+        |                              |  | [OK] Conductor activo   |  |
+        |                              |  +------------+------------+  |
+        |                              |               |               |
+        |                              |               v               |
+        |                              |      +---------------+        |
+        |                              |      |  Validacion   |        |
+        |                              |      |     OK?       |        |
+        |                              |      +-------+-------+        |
+        |                              |              |                |
+        |                              |     +--------+--------+       |
+        |                              |     | NO              | SI    |
+        |                              |     v                 v       |
+        |                              | +--------+      +----------+  |
+        |                              | |Retornar|      | INSERT   |  |
+        |                              | |errores |      | INTO     |  |
+        |  <---------------------------| +--------+      | ingresos |  |
+        |  "Error: monto invalido"     |                 +----+-----+  |
+        |                              |                      |        |
+        |                              |                      +------->|
+        |                              |                      |        |
+        |                              |                      |   +----+----+
+        |                              |                      |   | Guardar |
+        |                              |                      |   | registro|
+        |                              |                      |   +----+----+
+        |                              |                      |        |
+        |                              |               <------+--------+
+        |                              |           ID nuevo   |
+        |                              |                      |
+        |  <---------------------------|  +-------------------------+
+        |  "[OK] Carrera registrada"   |  | Emitir evento WebSocket |
+        |  "ID: 1234"                  |  | --> Dashboard Admin     |
+        |                              |  +-------------------------+
+        |                              |               |
+        |                              |               v
+        |                              |  +-------------------------+
+        |                              |  | ADMIN VE EN TIEMPO REAL:|
+        |                              |  | "Nueva carrera $18.500" |
+        |                              |  | "Taxi: ABC-123"         |
+        |                              |  | "Total dia: $245.000"   |
+        |                              |  +-------------------------+
+            </div>
+        </div>
+
+        <!-- SECCION 5: CONSULTA ADMIN -->
+        <div class="section" id="seccion5">
+            <h2>5. Flujo: Consulta de Informacion (Admin)</h2>
+
+            <div class="diagram">
++===================================================================================+
+|                   FLUJO: CONSULTA DE INFORMACION (ADMIN)                          |
++===================================================================================+
+
+                              +---------------------+
+                              |  ADMIN EN DASHBOARD |
+                              +----------+----------+
+                                         |
+                                         v
+                              +---------------------+
+                              | Selecciona "Ver     |
+                              | Ingresos"           |
+                              +----------+----------+
+                                         |
+                                         v
+                    +-------------------------------------+
+                    |           FILTROS DISPONIBLES       |
+                    |  +---------------------------------+|
+                    |  | Fecha:    [Desde] - [Hasta]     ||
+                    |  | Taxi:     [Todos        v]      ||
+                    |  | Conductor:[Todos        v]      ||
+                    |  | Categoria:[Todas        v]      ||
+                    |  +---------------------------------+|
+                    |              [ BUSCAR ]             |
+                    +------------------+------------------+
+                                       |
+                                       v
+                    +-------------------------------------+
+                    |         RESULTADOS EN TABLA         |
+                    |  +---------------------------------+|
+                    |  | Fecha  | Taxi  |Conduct| Monto  ||
+                    |  |--------+-------+-------+--------||
+                    |  | 02/01  |ABC123 | Juan  |$18.500 ||
+                    |  | 02/01  |ABC123 | Juan  |$12.000 ||
+                    |  | 02/01  |XYZ789 | Pedro |$25.000 ||
+                    |  +---------------------------------+|
+                    |  TOTAL FILTRADO: $55.500            |
+                    +------------------+------------------+
+                                       |
+                         +-------------+-------------+
+                         v                           v
+                  +-------------+             +-------------+
+                  |  Exportar   |             | Ver detalle |
+                  |  a Excel    |             | de registro |
+                  +-------------+             +-------------+
+            </div>
+        </div>
+
+        <!-- SECCION 6: ARQUITECTURA -->
+        <div class="section" id="seccion6">
+            <h2>6. Arquitectura General del Sistema</h2>
+
+            <div class="diagram">
++===================================================================================+
+|                    ARQUITECTURA GENERAL DEL SISTEMA                               |
++===================================================================================+
+
++---------------------------------------------------------------------------------+
+|                                                                                 |
+|    +-------------+                                      +-------------+         |
+|    | CONDUCTOR   |                                      |ADMINISTRADOR|         |
+|    |   (App      |                                      |   (Web)     |         |
+|    |   Movil)    |                                      |             |         |
+|    +------+------+                                      +------+------+         |
+|           |                                                    |                |
+|           |  Registra:                          Consulta:      |                |
+|           |  * Carreras                         * Dashboard    |                |
+|           |  * Gastos                           * Reportes     |                |
+|           |                                     * Gestion      |                |
+|           |                                                    |                |
+|           +----------------------+-----------------------------+                |
+|                                  |                                              |
+|                                  v                                              |
+|           +-------------------------------------+                               |
+|           |            API / SERVIDOR           |                               |
+|           |  +---------------------------------+|                               |
+|           |  | * Autenticacion                 ||                               |
+|           |  | * Validacion de datos           ||                               |
+|           |  | * Logica de negocio             ||                               |
+|           |  | * WebSockets (tiempo real)      ||                               |
+|           |  +---------------------------------+|                               |
+|           +------------------+------------------+                               |
+|                              |                                                  |
+|                              v                                                  |
+|           +-------------------------------------+                               |
+|           |          BASE DE DATOS              |                               |
+|           |  +--------+ +--------+ +----------+ |                               |
+|           |  |Usuarios| | Taxis  | |Categorias| |                               |
+|           |  +--------+ +--------+ +----------+ |                               |
+|           |  +--------+ +--------+ +--------+   |                               |
+|           |  |Ingresos| | Gastos | | Costos |   |                               |
+|           |  +--------+ +--------+ +--------+   |                               |
+|           +-------------------------------------+                               |
+|                                                                                 |
++---------------------------------------------------------------------------------+
+            </div>
+        </div>
+
+        <!-- SECCION 7: FLUJO CARGA INFO -->
+        <div class="section" id="seccion7">
+            <h2>7. Flujo de Carga de Informacion</h2>
+
+            <div class="diagram">
++===================================================================================+
+|                     FLUJO DE CARGA DE INFORMACION                                 |
++===================================================================================+
+
+                                    +-----------+
+                                    |  INICIO   |
+                                    +-----+-----+
+                                          |
+                                          v
+                                +-----------------+
+                                | Usuario inicia  |
+                                |    sesion       |
+                                +---------+-------+
+                                          |
+                                          v
+                                +-----------------+
+                                | Selecciona que  |
+                                | quiere registrar|
+                                +---------+-------+
+                                          |
+              +---------------------------+---------------------------+
+              v                           v                           v
+       +-------------+             +-------------+             +-------------+
+       |   INGRESO   |             |    GASTO    |             |    COSTO    |
+       +------+------+             +------+------+             +------+------+
+              |                           |                           |
+              v                           v                           v
+       +-------------+             +-------------+             +-------------+
+       | Selecciona  |             | Selecciona  |             | Selecciona  |
+       | tipo:       |             | tipo:       |             | tipo:       |
+       | - Carrera   |             | - Combustible             | - Seguro    |
+       | - Otro      |             | - Mantenim. |             | - Impuesto  |
+       +------+------+             | - Otro      |             | - Otro      |
+              |                    +------+------+             +------+------+
+              |                           |                           |
+              v                           v                           v
+       +-------------+             +-------------+             +-------------+
+       | Selecciona  |             | Selecciona  |             | Selecciona  |
+       | Taxi/Placa  |             | Taxi/Placa  |             | Taxi/Placa  |
+       +------+------+             +------+------+             +------+------+
+              |                           |                           |
+              v                           v                           v
+       +-------------+             +-------------+             +-------------+
+       | Ingresa     |             | Ingresa     |             | Ingresa     |
+       | detalles:   |             | detalles:   |             | detalles:   |
+       | - Monto     |             | - Monto     |             | - Monto     |
+       | - Fecha     |             | - Fecha     |             | - Vigencia  |
+       | - Notas     |             | - Notas     |             | - Notas     |
+       +------+------+             +------+------+             +------+------+
+              |                           |                           |
+              +---------------------------+---------------------------+
+                                          |
+                                          v
+                                +-----------------+
+                                |    Guardar      |
+                                |   en sistema    |
+                                +---------+-------+
+                                          |
+                                          v
+                                +-----------------+
+                                |   Dashboard se  |
+                                |   actualiza en  |
+                                |   tiempo real   |
+                                +-----------------+
+            </div>
+        </div>
+
+        <!-- SECCION 8: RESUMEN -->
+        <div class="section" id="seccion8">
+            <h2>8. Resumen de Modulos</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Modulo</th>
+                        <th>Usuarios</th>
+                        <th>Funcionalidades Clave</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Autenticacion</strong></td>
+                        <td>Todos</td>
+                        <td>Login, roles, sesiones</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Dashboard</strong></td>
+                        <td>Admin</td>
+                        <td>KPIs en tiempo real, graficos</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Gestion Taxis</strong></td>
+                        <td>Admin</td>
+                        <td>CRUD taxis, asignacion</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Gestion Conductores</strong></td>
+                        <td>Admin</td>
+                        <td>CRUD conductores, estados</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Registro Carreras</strong></td>
+                        <td>Conductor</td>
+                        <td>Formulario rapido, validacion</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Registro Gastos</strong></td>
+                        <td>Conductor/Admin</td>
+                        <td>Categorias, comprobantes</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Costos Fijos</strong></td>
+                        <td>Admin</td>
+                        <td>Seguros, impuestos, alertas</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Reportes</strong></td>
+                        <td>Admin</td>
+                        <td>Filtros, exportacion Excel/PDF</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Leyenda de Simbolos</h3>
+
+            <div class="legend">
+                <div class="legend-item">
+                    <span class="legend-symbol">+---------+<br>|         |<br>+---------+</span>
+                    <span>Proceso / Accion</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-symbol">+----+----+<br>     |<br>     v</span>
+                    <span>Flujo / Direccion</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-symbol">SI / NO</span>
+                    <span>Decision condicional</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-symbol">+=========+</span>
+                    <span>Titulo / Seccion</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer">
+            <p><strong>TaxiControl Pro</strong> - Sistema de Administracion de Taxis</p>
+            <p>Documento generado el 2 de enero de 2026</p>
+            <p>Version 1.0 - Propuesta Tecnica</p>
+        </div>
+
+    </div>
+</body>
+</html>
